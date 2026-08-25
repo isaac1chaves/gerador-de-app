@@ -15,6 +15,8 @@ if (window.desktopSuggest && typeof window.desktopSuggest.onPick === 'function')
   });
 }
 if (q) {
+  let searchSelectedOnce = false;
+
   q.addEventListener('keydown', (e) => {
     const browserSuggestions = Array.from(document.querySelectorAll('#outSuggest .sug-pill'));
     if (e.key === 'ArrowDown' && browserSuggestions.length) {
@@ -47,11 +49,23 @@ if (q) {
     }
   });
   q.addEventListener('pointerdown', (event) => {
-    // O editor deve selecionar todo o conteúdo em qualquer clique, inclusive quando já está focado.
-    event.preventDefault();
-    focusAndSelectSearch();
+    // Seleciona tudo apenas no primeiro clique de cada sessão de foco.
+    if (!searchSelectedOnce) {
+      event.preventDefault();
+      focusAndSelectSearch();
+      searchSelectedOnce = true;
+    }
   });
-  window.addEventListener('DOMContentLoaded', () => { setInitialMessage(); focusAndSelectSearch(); });
+  q.addEventListener('blur', () => {
+    // Ao sair do campo, o próximo acesso volta a selecionar todo o conteúdo.
+    searchSelectedOnce = false;
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    setInitialMessage();
+    focusAndSelectSearch();
+    // O carregamento inicial já realizou a primeira seleção.
+    searchSelectedOnce = true;
+  });
 } else {
   setInitialMessage();
 }

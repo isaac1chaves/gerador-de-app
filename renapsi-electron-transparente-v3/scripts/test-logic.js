@@ -26,8 +26,10 @@ assert.equal(api.SEARCH_STATUS.ACCEPTED, 'nossa');
 console.log('Lógica validada: normalização, extração, grupos, grafia e sugestões.');
 
 const mainSource = fs.readFileSync(path.join(root, 'site/assets/js/main.js'), 'utf8');
-assert.match(mainSource, /pointerdown[\s\S]*event\.preventDefault\(\);[\s\S]*focusAndSelectSearch\(\);/);
-console.log('Interação validada: clique no campo seleciona todo o texto.');
+assert.match(mainSource, /let searchSelectedOnce = false;/);
+assert.match(mainSource, /pointerdown[\s\S]*if \(!searchSelectedOnce\)[\s\S]*event\.preventDefault\(\);[\s\S]*focusAndSelectSearch\(\);[\s\S]*searchSelectedOnce = true;/);
+assert.match(mainSource, /q\.addEventListener\('blur'[\s\S]*searchSelectedOnce = false;/);
+console.log('Interação validada: a primeira seleção é automática e os cliques seguintes permitem edição.');
 
 
 const resultSource = fs.readFileSync(path.join(root, 'site/assets/js/result.js'), 'utf8');
